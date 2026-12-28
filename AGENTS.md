@@ -1,11 +1,9 @@
-# cmg — Claude 项目上下文
+# cmg — 项目上下文
 
-> 项目指令与常用命令，供 Claude / AI 编码代理按任务需要查阅。
+> 项目指令与常用命令，供 AI 编码代理按任务需要查阅。
 > 跨会话记忆见 [PROJECT_MEMORY.md](./PROJECT_MEMORY.md)。
 
 ## 技术栈
-
-<!-- 使用的语言、框架、工具链、版本约束。例: Python 3.12 / FastAPI / uv / Postgres 16 -->
 
 - C (主要) / C++ 标准设为 C++11，实际源码全是 `.c`；无外部依赖，只用 libc、`libm`、Linux 下的 `librt`
 - 构建: CMake ≥ 3.16 + Make（macOS 下为 AppleClang，Linux 下为 gcc/clang）
@@ -15,8 +13,6 @@
 - 子项目各有 README，进入前先读：`src/texas`、`src/dsaac`、`src/osmanthus`、`src/mph`、`src/epoll_examples`、`src/landlord`
 
 ## 命令
-
-<!-- 常用脚本、构建命令、测试命令、lint/格式化命令。让代理无需猜测即可运行。 -->
 
 统一入口是根目录 Makefile，`make help` 列出全部 target。
 
@@ -32,8 +28,6 @@
 
 ## 代码风格
 
-<!-- 命名约定、格式规则、架构偏好。例: 函数用 snake_case、组件单文件、优先组合而非继承 -->
-
 - 一律跑 `make fmt` 定型：2 空格缩进、80 列、`BreakBeforeBraces: Attach`、指针右靠（`char *p`）、不用 Tab
 - 标识符用 snake_case；类型用 `xxx_t`（`list_t`、`camera_t`），函数名以所属模块为前缀（`list_iter_next`、`pdata_u32`），宏全大写带模块前缀（`TEXAS_CARD_RANK`）
 - 头文件用 include guard（`LIST_H_` / `MEDSR_RENDERER_H_` / `CMG_TEXAS_EVAL_H`），不用 `#pragma once`
@@ -43,8 +37,6 @@
 - 生成器要链接参考实现，所以参考实现不能 include 自己产物的头文件；查表实现单独成文件（见 `texas_eval.c` 与 `texas_eval7.c` 的拆分），否则构建成环
 
 ## 禁止文件
-
-<!-- 绝对不能修改的文件清单: 生成物、密钥、锁文件、迁移历史、第三方 vendor 目录等 -->
 
 - `bin/`、`build/`、`cmake-build-debug/`：构建产物
 - `src/mph/`：Bob Jenkins 最小完美哈希的第三方移植（public domain），除非在移植上游改动，否则不手改
@@ -56,11 +48,9 @@
 
 ## 审查规则
 
-<!-- PR 审查的标准和流程: 必须通过的检查、谁审、合并条件、提交信息规范 -->
-
 - 个人仓库，直推 `main`，无 CI、无 PR 模板、无 CODEOWNERS
 - 提交信息用 Conventional Commits 小写祈使句：`feat: ...`、`refactor: ...`（早期 `update` 是历史遗留，不要沿用）
-- 合并前自检：`cmake --build build` 通过（epoll_examples 在 macOS 上必失败，见 PROJECT_MEMORY.md），改过的文件跑过 `make fmt`
+- 合并前自检：`cmake --build build` 通过（epoll_examples 在 macOS 上必失败，见「工作流与陷阱」），改过的文件跑过 `make fmt`
 
 ## 导航
 
@@ -73,20 +63,20 @@
 
 ## 项目记忆 (回写约定)
 
-跨会话的持久信息记录在 [PROJECT_MEMORY.md](./PROJECT_MEMORY.md)，只写代码、Git 和文档推导不出的内容。
+跨会话的持久信息以 [PROJECT_MEMORY.md](./PROJECT_MEMORY.md) 为索引，条目分主题放在 `memory/*.md`，只写代码、Git 和文档推导不出的内容。开工前读 PROJECT_MEMORY.md，再读索引里与任务相关的主题文件；`memory/general.md` 每次都读。
 
 收尾顺序：验证 → 回写记忆 → 提交 → 推送。回写与本次改动进同一个提交；不提交的任务在结束前回写。
 
 回写是提炼，不是记录：
 
-- 「上次会话」「下次运行」整节改写成一块（分支、验证命令与实际结果、停在何处；接下来做什么），旧块直接删，历史由 Git 保存。
-- 本次确认的决策追加到「已验证的事实」，走不通的路径及原因追加到「失败尝试」；每条一行，写结论、原因和来源或适用范围。能从 `git log`、代码或计划文档 30 秒内推出来的（commit SHA、进度状态、计划内容）不写，只留一行指向证据目录。
+- PROJECT_MEMORY.md 的「上次会话」「下次运行」整节改写成一块（分支、验证命令与实际结果、停在何处；接下来做什么），旧块直接删，历史由 Git 保存。
+- 条目写进它所属的主题文件，跨主题的进 `memory/general.md`：确认的决策追加到「已验证的事实」，走不通的路径及原因追加到「失败尝试」；每条一行，写结论、原因和来源或适用范围。能从 `git log`、代码或计划文档 30 秒内推出来的（commit SHA、进度状态、计划内容）不写，只留一行指向证据目录。
+- 证据写仓库内路径，临时目录里的先搬进仓库。结论依赖某处代码或文档时，可在条目里加 `〔核对：<路径> 含 "<文本>"〕`，那处变了门禁会提醒。
 - 同主题已有条目就改写它，不追加；结论被推翻就删旧条。写不进两行的长期知识搬进 docs/ 后只留一行指针；反复出现或每次会话都要先知道的陷阱，晋升到本文件「工作流与陷阱」后从记忆里删掉。
-- 每条从「已验证的事实」「失败尝试」消失的条目，在「上次会话」里写一行 `移出：<条目开头> → <去向>`。去向是文件路径（可带「节名」）、`并入 <现存条目的开头>` 或 `作废（原因）`；同主题的改写不用写。
-- 结束前核对门槛：全文 ≤ 24 KB，单行 ≤ 300 字符，改写节各一块。超限时先晋升规则，再搬出、合并，最后作废已过期的条目。装了 bootstrap-agents 技能的会话用它的 `scripts/memory.py check` 校验门槛和每条消失条目的去向，`compact` 只压改写节；追加节条目由人处理，脚本不自动删。
+- 每条从主题文件消失的条目，在「上次会话」里写一行 `移出：<条目开头> → <去向>`。去向是文件路径（可带「节名」）、`并入 <现存条目的开头>` 或 `作废（原因）`；同主题的改写和主题文件之间的移动不用写。
+- 结束前核对门槛：PROJECT_MEMORY.md 和每个主题文件各 ≤ 8 KB，合计 ≤ 48 KB，单行 ≤ 300 字符，改写节各一块。超限时先晋升规则，再搬出、合并，最后作废已过期的条目。装了 bootstrap-agents 技能的会话用它的 `scripts/memory.py check PROJECT_MEMORY.md` 校验；条目由人处理，脚本不自动删。
 
-<!-- bootstrap-agents convention v5 -->
-
+<!-- bootstrap-agents convention v6 -->
 
 ## Agent skills
 
